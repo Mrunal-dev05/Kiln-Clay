@@ -2,9 +2,6 @@
 
 A responsive website for **Kiln & Clay**, a pottery studio concept based in Pune. The site introduces the studio, presents its pottery services, shares its story, and gives visitors a simple way to send enquiries.
 
-**Live website:** https://kiln-and-clay-heyo72899191-7508s-projects.vercel.app  
-**Repository:** https://github.com/Mrunal-dev05/Kiln-Clay
-
 ## Overview
 
 Kiln & Clay is designed around a warm, editorial visual identity inspired by handmade ceramics, natural materials, and the slow process of making pottery.
