@@ -1,0 +1,57 @@
+name: Restore Lovable images for self-hosted deployment
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - .github/workflows/restore-lovable-assets.yml
+
+permissions:
+  contents: write
+
+jobs:
+  restore-assets:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Download and verify original images
+        shell: bash
+        run: |
+          set -euo pipefail
+          base="https://kilnclay.lovable.app/__l5e/assets-v1"
+          ua="Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/131.0 Safari/537.36"
+
+          download() {
+            local id="$1"
+            local name="$2"
+            local size="$3"
+            local digest="$4"
+            local path="kiln-and-clay/public/__l5e/assets-v1/$id/$name"
+
+            mkdir -p "$(dirname "$path")"
+            curl --fail --silent --show-error --location --retry 3 \
+              --user-agent "$ua" --header 'Accept: image/*,*/*;q=0.8' \
+              "$base/$id/$name" -o "$path"
+
+            test "$(wc -c < "$path" | tr -d ' ')" = "$size"
+            echo "$digest  $path" | sha256sum --check -
+            file "$path"
+          }
+
+          download "0d51a901-403c-4468-b3be-463f38549ba9" "hero.jpg" "444523" "c70ee505409cef1afabebfc1194291d02c7e2ca55ead0231a7c94cc5f66590f6"
+          download "61a598a3-eabe-4300-aab1-cefb146ed42e" "studio.jpg" "677600" "b6f496b2168c60294dc17311917c9fd58e94f6ea4528109a07ca6d3f3bd31c97"
+          download "f2dfa4d7-8d36-440a-9404-7f13f36c4557" "tableware.jpg" "737054" "d426b6c12562b5b40983e596e88b280763b891c27b659e1a1c2f026a77876d5b"
+          download "187ed14f-2d37-4b9d-bbf9-6f9d9bfe86d1" "workshop.jpg" "488844" "0abd54b8898a52e48e947a4f5910f3228d8b04b18752d1a380f700a99978fac4"
+
+      - name: Commit the self-hosted images
+        shell: bash
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add kiln-and-clay/public/__l5e/assets-v1/
+          git commit -m "fix: include Lovable images in Vercel deployment"
+          git push
